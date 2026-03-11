@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Amery — Life With No Restrictions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:  #ffffff;
+      --off:    #f4f6f9;
+      --light:  #eaeef4;
+      --border: rgba(0,0,0,0.07);
+      --text:   #1a1c22;
+      --muted:  #7a8394;
+      --blue:   #3a8fd4;
+      --blue2:  #5bb3f0;
+      --orange: #e8650a;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--white);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      height: 56px;
+      padding: 0 20px;
+      padding-top: var(--safe-top);
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.1rem; letter-spacing: 0.08em;
+      color: var(--text); text-decoration: none;
+    }
+    .logo-mark {
+      width: 28px; height: 28px; background: var(--text);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-mark svg { width: 14px; height: 14px; }
+
+    .nav-right {
+      display: flex; align-items: center; gap: 20px;
+    }
+    .nav-links { display: flex; gap: 20px; list-style: none; }
+    .nav-links a {
+      font-size: 0.82rem; font-weight: 500; color: var(--muted);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: calc(100svh - 56px);
+      display: flex; flex-direction: column;
+      align-items: stretch; justify-content: space-between;
+      padding: 36px 24px 28px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #f8fafd 0%, #edf2f8 55%, #e6ecf5 100%);
+    }
+
+    /* Shield canvas — full bleed background */
+    #shield-canvas {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(110vw, 500px);
+      height: min(110vw, 500px);
+      pointer-events: none;
+      opacity: 0.55;
+      z-index: 0;
+    }
+
+    /* Top: eyebrow + headline */
+    .hero-top {
+      position: relative; z-index: 2;
+      opacity: 0; animation: rise 0.6s 0.1s ease forwards;
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 16px;
+    }
+    .eyebrow::before {
+      content: ''; width: 22px; height: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--blue2));
+      border-radius: 2px; flex-shrink: 0;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(3rem, 13vw, 4.4rem);
+      line-height: 0.96; letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    h1 .accent { color: var(--orange); }
+
+    /* Middle: checklist floats over shield */
+    .hero-mid {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 0;
+      opacity: 0; animation: rise 0.6s 0.3s ease forwards;
+    }
+
+    .subhead {
+      font-size: 0.95rem; font-weight: 300; color: var(--muted);
+      line-height: 1.6; margin-bottom: 24px; max-width: 300px;
+    }
+
+    .checklist {
+      list-style: none; display: flex; flex-direction: column; gap: 11px;
+      margin-bottom: 0;
+    }
+    .checklist li {
+      display: flex; align-items: center; gap: 11px;
+      font-size: 0.93rem; font-weight: 500; color: var(--text);
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 9px 14px 9px 10px;
+      border-radius: 50px;
+      border: 1px solid rgba(255,255,255,0.9);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .ck {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(58,143,212,0.12);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ck svg { width: 10px; height: 10px; stroke: var(--blue); stroke-width: 3; fill: none; }
+
+    /* Bottom: CTA + trust */
+    .hero-bottom {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; gap: 16px;
+      opacity: 0; animation: rise 0.6s 0.55s ease forwards;
+    }
+
+    .cta {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%;
+      background: var(--orange); color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 600; letter-spacing: 0.01em;
+      padding: 17px 24px; border-radius: 12px; border: none;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      box-shadow: 0 6px 22px rgba(232,101,10,0.35);
+      transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%);
+      transform: translateX(-100%); transition: transform 0.5s ease;
+    }
+    .cta:active { transform: scale(0.98); box-shadow: 0 3px 12px rgba(232,101,10,0.28); }
+    .cta-arrow { width: 18px; height: 18px; }
+
+    .trust-pills {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .pill {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.75);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 5px 10px;
+      font-size: 0.72rem; font-weight: 500; color: var(--muted);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .pill svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── BELOW FOLD ── */
+    .info-section {
+      background: var(--white);
+      padding: 48px 20px 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header { margin-bottom: 24px; }
+    .info-label {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--orange); margin-bottom: 6px;
+    }
+    .info-title {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.75rem; line-height: 1.05; color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    /* Feature cards — horizontal scroll on mobile */
+    .features-scroll {
+      display: flex; gap: 12px;
+      overflow-x: auto; overflow-y: visible;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0 -20px; padding-left: 20px; padding-right: 20px;
+    }
+    .features-scroll::-webkit-scrollbar { display: none; }
+
+    .feat-card {
+      flex: 0 0 200px;
+      scroll-snap-align: start;
+      background: var(--off);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 16px;
+      transition: box-shadow 0.2s;
+    }
+    .feat-card:active { box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+
+    .fi {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: rgba(232,101,10,0.08);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+    }
+    .fi svg { width: 17px; height: 17px; }
+    .feat-card h3 { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .feat-card p  { font-size: 0.78rem; line-height: 1.55; color: var(--muted); }
+
+    /* Testimonials */
+    .testi-section {
+      background: var(--off); padding: 40px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .testi-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+
+    .testi-card {
+      background: var(--white); border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 18px 16px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .t-av {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--light); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .t-av svg { width: 18px; height: 18px; opacity: 0.4; }
+    .t-bd strong { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .t-bd .tag   { font-size: 0.72rem; color: var(--orange); margin-left: 5px; font-weight: 500; }
+    .t-bd p      { font-size: 0.8rem; line-height: 1.55; color: var(--muted); margin-top: 3px; }
+
+    /* Trust badge */
+    .badge-section {
+      padding: 32px 20px;
+      display: flex; justify-content: center;
+      border-top: 1px solid var(--border);
+    }
+    .badge-card {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(232,101,10,0.05);
+      border: 1px solid rgba(232,101,10,0.18);
+      border-radius: 14px; padding: 18px 22px;
+      width: 100%;
+    }
+    .badge-ico {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(232,101,10,0.1);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .badge-ico svg { width: 20px; height: 20px; }
+    .badge-txt strong { display: block; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .badge-txt span   { font-size: 0.77rem; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 18px 20px;
+      padding-bottom: calc(18px + var(--safe-bot));
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem; color: var(--muted);
+    }
+
+    /* ── MODAL ── */
+    .overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(15,18,28,0.55);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 20px 20px 0 0;
+      padding: 32px 24px calc(24px + var(--safe-bot));
+      width: 100%; max-width: 480px;
+      position: relative;
+      transform: translateY(100%);
+      transition: transform 0.38s cubic-bezier(0.34,1.3,0.64,1);
+    }
+    .overlay.open .modal { transform: translateY(0); }
+
+    .modal-handle {
+      width: 36px; height: 4px; border-radius: 2px;
+      background: var(--light); margin: 0 auto 24px;
+    }
+    .modal-x {
+      position: absolute; top: 20px; right: 20px;
+      background: var(--off); border: none; border-radius: 50%;
+      width: 30px; height: 30px; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--muted);
+    }
+    .modal h2 {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.55rem; color: var(--text); margin-bottom: 4px; letter-spacing: -0.01em;
+    }
+    .modal-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 20px; }
+
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-radius: 10px;
+      border: 1.5px solid var(--border); cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .opt:active { border-color: var(--orange); background: rgba(232,101,10,0.04); }
+    .opt.sel   { border-color: var(--orange); background: rgba(232,101,10,0.06); }
+    .opt-l strong { display: block; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .opt-l span   { font-size: 0.74rem; color: var(--muted); }
+    .opt-rate { font-size: 0.95rem; font-weight: 700; color: var(--orange); }
+
+    .modal-btn {
+      width: 100%; margin-top: 18px;
+      background: var(--orange); color: #fff;
+      font-family: 'DM Sans', sans-serif; font-size: 0.97rem; font-weight: 600;
+      padding: 16px; border-radius: 10px; border: none; cursor: pointer;
+      box-shadow: 0 4px 18px rgba(232,101,10,0.28);
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .modal-btn:active { background: #d45c08; transform: scale(0.98); }
+
+    /* ── DESKTOP OVERRIDE ── */
+    @media (min-width: 600px) {
+      nav { height: 60px; padding: 0 40px; }
+      .hero {
+        min-height: calc(100vh - 60px);
+        flex-direction: row; align-items: center;
+        padding: 80px 64px; gap: 0;
+      }
+      #shield-canvas {
+        position: absolute;
+        left: auto; top: 50%;
+        right: -40px;
+        transform: translateY(-50%);
+        width: 600px; height: 600px;
+        opacity: 0.92;
+      }
+      .hero-top, .hero-mid, .hero-bottom {
+        max-width: 520px;
+      }
+      h1 { font-size: clamp(3.4rem, 6vw, 5.4rem); }
+      .checklist li {
+        background: transparent; backdrop-filter: none;
+        border: none; box-shadow: none; padding: 0;
+        border-radius: 0;
+      }
+      .hero { flex-direction: column; align-items: flex-start; }
+      .cta { width: auto; }
+      .overlay { align-items: center; }
+      .modal { border-radius: 18px; padding: 44px 40px; max-width: 460px; transform: translateY(20px) scale(0.97); }
+      .overlay.open .modal { transform: translateY(0) scale(1); }
+      .modal-handle { display: none; }
+      .features-scroll { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+      .feat-card { flex: 1 1 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C10 2 3 8 3 13C3 16.3 6.1 18.5 10 18.5C13.9 18.5 17 16.3 17 13C17 8 10 2 10 2Z" fill="white"/>
+      </svg>
+    </div>
+    AMERY
+  </a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Rates</a></li>
+      <li><a href="#">FAQ</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO — 3-zone vertical layout for 9:16 -->
+<section class="hero">
+  <canvas id="shield-canvas"></canvas>
+
+  <!-- Zone 1: Brand headline -->
+  <div class="hero-top">
+    <div class="eyebrow">Personal Loans · Est. 2019</div>
+    <h1>Life With<br/>No<br/><span class="accent">Restrictions</span></h1>
+  </div>
+
+  <!-- Zone 2: Value props over shield -->
+  <div class="hero-mid">
+    <p class="subhead">Free yourself with a personal loan — designed around your life.</p>
+    <ul class="checklist">
+      <li><span class="ck"><svg viewBox="0 0 12 12"><polyline points="2,6 5,10 10,2"/></svg></span>No hidden fees</li>
+      <li><span class="ck"><svg viewBox="0 0 12 12"><polyline points="2,6 5,10 10,2"/></svg></span>No perfect credit needed</li>
+      <li><span class="ck"><svg viewBox="0 0 12 12"><polyline points="2,6 5,10 10,2"/></svg></span>Same day approval</li>
+      <li><span class="ck"><svg viewBox="0 0 12 12"><polyline points="2,6 5,10 10,2"/></svg></span>Clear loan terms</li>
+    </ul>
+  </div>
+
+  <!-- Zone 3: CTA pinned to bottom -->
+  <div class="hero-bottom">
+    <button class="cta" onclick="openModal()">
+      Check out your loan options
+      <svg class="cta-arrow" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9h12M10 4l5 5-5 5"/>
+      </svg>
+    </button>
+    <div class="trust-pills">
+      <div class="pill">
+        <svg viewBox="0 0 14 14" fill="none" stroke="#3a8fd4" stroke-width="1.8" stroke-linecap="round">
+          <path d="M7 1L2 3v4c0 3.5 2.5 5.5 5 6.5 2.5-1 5-3 5-6.5V3L7 1z"/>
+        </svg>
+        256-bit Secure
+      </div>
+      <div class="pill">
+        <svg viewBox="0 0 14 14" fill="none" stroke="#3a8fd4" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="7" cy="7" r="5.5"/><path d="M7 4v3l2 1.5"/>
+        </svg>
+        Same-day Decision
+      </div>
+      <div class="pill">
+        <svg viewBox="0 0 14 14" fill="none" stroke="#3a8fd4" stroke-width="1.8" stroke-linecap="round">
+          <path d="M9.5 12v-1a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 1.5 11v1"/>
+          <circle cx="5.5" cy="5" r="2.5"/>
+          <path d="M12 7v4M14 9h-4"/>
+        </svg>
+        50K+ Customers
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="info-section">
+  <div class="section-header">
+    <p class="info-label">Why Amery</p>
+    <h2 class="info-title">Everything You Need,<br/>Nothing You Don't</h2>
+  </div>
+  <div class="features-scroll">
+    <div class="feat-card">
+      <div class="fi">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#e8650a" stroke-width="1.8" stroke-linecap="round">
+          <path d="M10 2L3 5v5c0 5 4 8 7 9 3-1 7-4 7-9V5L10 2z"/>
+        </svg>
+      </div>
+      <h3>Transparent Terms</h3>
+      <p>Zero hidden fees. Every cost is shown upfront so you borrow with confidence.</p>
+    </div>
+    <div class="feat-card">
+      <div class="fi">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#e8650a" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 2"/>
+        </svg>
+      </div>
+      <h3>Instant Approval</h3>
+      <p>Automated review in minutes. Decision often same day you apply.</p>
+    </div>
+    <div class="feat-card">
+      <div class="fi">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#e8650a" stroke-width="1.8" stroke-linecap="round">
+          <rect x="2" y="5" width="16" height="12" rx="2"/><line x1="2" y1="9" x2="18" y2="9"/>
+        </svg>
+      </div>
+      <h3>Flexible Amounts</h3>
+      <p>Borrow $1K–$50K with 12–60 month terms. You set the pace.</p>
+    </div>
+    <div class="feat-card">
+      <div class="fi">
+        <svg viewBox="0 0 20 20" fill="none" stroke="#e8650a" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 13.5c0 1-1.8 3.5-8 3.5S2 14.5 2 13.5V6.5C2 5.4 5.6 3 10 3s8 2.4 8 3.5v7z"/>
+          <path d="M2 6.5c0 1 3.6 3.5 8 3.5s8-2.5 8-3.5"/>
+        </svg>
+      </div>
+      <h3>No Credit Bar</h3>
+      <p>Less-than-perfect credit? We work with you, not against you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi-section">
+  <div class="section-header">
+    <p class="info-label">Customer Stories</p>
+    <h2 class="info-title">Real People.<br/>Real Results.</h2>
+  </div>
+  <div class="testi-list">
+    <div class="testi-card">
+      <div class="t-av">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+      </div>
+      <div class="t-bd">
+        <strong>Alex M.<span class="tag">Fast &amp; Easy</span></strong>
+        <p>Funds in my account within 24 hours. Completely transparent from start to finish.</p>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="t-av">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5">
+          <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M7 15h2M13 15h4"/>
+        </svg>
+      </div>
+      <div class="t-bd">
+        <strong>24/7 Support<span class="tag">Chat with us</span></strong>
+        <p>The support team walked me through every step. Available any hour I needed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BADGE -->
+<div class="badge-section">
+  <div class="badge-card">
+    <div class="badge-ico">
+      <svg viewBox="0 0 22 22" fill="none" stroke="#e8650a" stroke-width="2" stroke-linecap="round">
+        <path d="M11 2L3 5.5v5C3 15 7 19 11 20.5 15 19 19 15 19 10.5v-5L11 2z"/>
+        <polyline points="8,11 10,13 14,9"/>
+      </svg>
+    </div>
+    <div class="badge-txt">
+      <strong>Trust Badge</strong>
+      <span>100% recommended · Verified &amp; Secure</span>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 Amery Financial. All rights reserved.</footer>
+
+<!-- MODAL — slides up from bottom on mobile -->
+<div class="overlay" id="modal" onclick="outsideClose(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <h2>Loan Options</h2>
+    <p class="modal-sub">Choose the plan that fits your goals.</p>
+    <div class="options">
+      <div class="opt" onclick="pick(this)">
+        <div class="opt-l"><strong>Personal · $1K–$10K</strong><span>12–36 months · Quick approval</span></div>
+        <div class="opt-rate">6.9%</div>
+      </div>
+      <div class="opt" onclick="pick(this)">
+        <div class="opt-l"><strong>Flexible · $10K–$25K</strong><span>24–48 months · Mid-range</span></div>
+        <div class="opt-rate">8.4%</div>
+      </div>
+      <div class="opt" onclick="pick(this)">
+        <div class="opt-l"><strong>Large · $25K–$50K</strong><span>36–60 months · Big goals</span></div>
+        <div class="opt-rate">9.9%</div>
+      </div>
+    </div>
+    <button class="modal-btn" onclick="apply()">Apply Now — It's Free</button>
+  </div>
+</div>
+
+<script>
+/* ══ ANIMATED SHIELD CANVAS ══ */
+const canvas = document.getElementById('shield-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  const size = Math.min(window.innerWidth * 1.1, 500);
+  canvas.width  = size;
+  canvas.height = size;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function getSize() { return canvas.width; }
+
+function makeNodes(count, minR, maxR, speed, S) {
+  const cx = S/2, cy = S/2;
+  return Array.from({length: count}, (_, i) => {
+    const a  = (i/count)*Math.PI*2 + Math.random()*0.6;
+    const r  = minR + Math.random()*(maxR-minR);
+    const bx = cx + Math.cos(a)*r, by = cy + Math.sin(a)*r;
+    return { bx, by, x:bx, y:by, vx:(Math.random()-.5)*speed, vy:(Math.random()-.5)*speed, r:1.8+Math.random()*1.8 };
+  });
+}
+
+let outerN, innerN, allN;
+function initNodes() {
+  const S = getSize();
+  const sc = S/500;
+  outerN = makeNodes(18, 120*sc, 190*sc, 0.3, S);
+  innerN = makeNodes(10, 35*sc,  95*sc, 0.25, S);
+  allN   = [...outerN, ...innerN];
+}
+initNodes();
+window.addEventListener('resize', initNodes);
+
+function shieldPath(cx, cy, w, h) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy-h*.5);
+  ctx.bezierCurveTo(cx+w*.52,cy-h*.5, cx+w*.5,cy-h*.08, cx+w*.5,cy+h*.12);
+  ctx.bezierCurveTo(cx+w*.5,cy+h*.4, cx+w*.22,cy+h*.5, cx,cy+h*.52);
+  ctx.bezierCurveTo(cx-w*.22,cy+h*.5, cx-w*.5,cy+h*.4, cx-w*.5,cy+h*.12);
+  ctx.bezierCurveTo(cx-w*.5,cy-h*.08, cx-w*.52,cy-h*.5, cx,cy-h*.5);
+  ctx.closePath();
+}
+
+let t = 0;
+function frame() {
+  const S = getSize(), cx = S/2, cy = S/2, sc = S/500;
+  ctx.clearRect(0,0,S,S);
+  t += 0.007;
+
+  // Aura
+  const aura = ctx.createRadialGradient(cx,cy,30*sc, cx,cy,230*sc);
+  aura.addColorStop(0,'rgba(74,163,226,0.13)');
+  aura.addColorStop(1,'rgba(74,163,226,0)');
+  ctx.fillStyle=aura; ctx.beginPath(); ctx.arc(cx,cy,260*sc,0,Math.PI*2); ctx.fill();
+
+  // Rings
+  [220,265,305].forEach((r,i)=>{
+    const pulse = (r+Math.sin(t*1.1+i*1.2)*3)*sc;
+    ctx.beginPath(); ctx.arc(cx,cy,pulse,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(74,163,226,${0.07-i*0.02})`; ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // Orbiting dots
+  [{r:210,sp:0.55,col:'58,143,212'},{r:178,sp:-0.85,col:'232,101,10'}].forEach(({r,sp,col})=>{
+    const rad=r*sc, a=t*sp;
+    for(let j=7;j>=0;j--){
+      const ta=a-j*.14, tx=cx+Math.cos(ta)*rad, ty=cy+Math.sin(ta)*rad;
+      ctx.beginPath(); ctx.arc(tx,ty,2.5*(1-j/8)*sc,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${col},${(0.4*(1-j/8)).toFixed(2)})`; ctx.fill();
+    }
+    const hx=cx+Math.cos(a)*rad, hy=cy+Math.sin(a)*rad;
+    ctx.beginPath(); ctx.arc(hx,hy,4*sc,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${col},0.85)`; ctx.fill();
+  });
+
+  // Mesh lines
+  for(let i=0;i<allN.length;i++) for(let j=i+1;j<allN.length;j++){
+    const dx=allN[i].x-allN[j].x, dy=allN[i].y-allN[j].y, d=Math.sqrt(dx*dx+dy*dy);
+    const thresh=130*sc;
+    if(d<thresh){
+      ctx.beginPath(); ctx.moveTo(allN[i].x,allN[i].y); ctx.lineTo(allN[j].x,allN[j].y);
+      ctx.strokeStyle=`rgba(74,143,212,${((1-d/thresh)*0.22).toFixed(3)})`;
+      ctx.lineWidth=0.7; ctx.stroke();
+    }
+  }
+  allN.forEach(n=>{ ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2); ctx.fillStyle='rgba(58,143,212,0.42)'; ctx.fill(); });
+
+  // Shield
+  const sw=210*sc, sh=248*sc;
+  shieldPath(cx,cy,sw,sh);
+  const sf=ctx.createLinearGradient(cx-sw/2,cy-sh/2,cx+sw/2,cy+sh/2);
+  sf.addColorStop(0,'rgba(190,220,248,0.3)'); sf.addColorStop(1,'rgba(74,163,226,0.1)');
+  ctx.fillStyle=sf; ctx.fill();
+
+  shieldPath(cx,cy,sw,sh);
+  const ss=ctx.createLinearGradient(cx-sw/2,cy-sh/2,cx+sw/2,cy+sh/2);
+  ss.addColorStop(0,'rgba(91,179,240,0.9)'); ss.addColorStop(.5,'rgba(58,143,212,0.6)'); ss.addColorStop(1,'rgba(91,179,240,0.45)');
+  ctx.strokeStyle=ss; ctx.lineWidth=1.8*sc;
+  ctx.setLineDash([6*sc,4*sc]); ctx.lineDashOffset=-t*12; ctx.stroke(); ctx.setLineDash([]);
+
+  shieldPath(cx,cy,sw*.74,sh*.74);
+  ctx.strokeStyle='rgba(74,163,226,0.18)'; ctx.lineWidth=sc; ctx.stroke();
+
+  // Checkmark
+  const br=1+Math.sin(t*1.6)*.012;
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(br,br); ctx.translate(-cx,-cy);
+  [[14,'rgba(74,163,226,0.22)'],[10,'rgba(255,255,255,0.95)'],[4,'rgba(91,179,240,0.78)']].forEach(([lw,col])=>{
+    ctx.beginPath(); ctx.moveTo(cx-40*sc,cy+5*sc); ctx.lineTo(cx-12*sc,cy+33*sc); ctx.lineTo(cx+44*sc,cy-28*sc);
+    ctx.strokeStyle=col; ctx.lineWidth=lw*sc; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
+  });
+  ctx.restore();
+
+  // Scan line
+  const sy=cy-118*sc+((Math.sin(t*.75)+1)/2)*236*sc;
+  const sg2=ctx.createLinearGradient(cx-110*sc,sy,cx+110*sc,sy);
+  sg2.addColorStop(0,'rgba(74,163,226,0)'); sg2.addColorStop(.5,'rgba(74,163,226,0.2)'); sg2.addColorStop(1,'rgba(74,163,226,0)');
+  ctx.beginPath(); ctx.moveTo(cx-110*sc,sy); ctx.lineTo(cx+110*sc,sy);
+  ctx.strokeStyle=sg2; ctx.lineWidth=1.2; ctx.stroke();
+
+  // Sparks
+  for(let i=0;i<6;i++){
+    const a=t*.4+i*(Math.PI*2/6), r=(145+Math.sin(t*1.2+i)*20)*sc;
+    const px=cx+Math.cos(a)*r, py=cy+Math.sin(a)*r, sz=(1.2+Math.sin(t*2+i)*.9)*sc;
+    ctx.beginPath(); ctx.arc(px,py,sz,0,Math.PI*2);
+    ctx.fillStyle=`rgba(91,179,240,${(.28+Math.sin(t+i)*.18).toFixed(2)})`; ctx.fill();
+  }
+
+  allN.forEach(n=>{
+    n.x+=n.vx; n.y+=n.vy;
+    if(Math.abs(n.x-n.bx)>24*sc) n.vx*=-1;
+    if(Math.abs(n.y-n.by)>24*sc) n.vy*=-1;
+  });
+
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ══ MODAL ══ */
+function openModal()  { document.getElementById('modal').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal() { document.getElementById('modal').classList.remove('open'); document.body.style.overflow=''; }
+function outsideClose(e){ if(e.target===document.getElementById('modal')) closeModal(); }
+function pick(el){ document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); }
+function apply(){
+  const s=document.querySelector('.opt.sel');
+  if(!s){ alert('Please select a loan option first.'); return; }
+  const name=s.querySelector('strong').textContent;
+  closeModal();
+  setTimeout(()=>alert(`You selected: ${name}\nA specialist will be in touch shortly. Welcome to Amery!`), 380);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* Scroll reveal */
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting){ e.target.style.opacity='1'; e.target.style.transform='translateY(0)'; }
+}),{threshold:0.1});
+document.querySelectorAll('.testi-card,.feat-card,.badge-card').forEach(el=>{
+  el.style.opacity='0'; el.style.transform='translateY(14px)';
+  el.style.transition='opacity 0.45s ease,transform 0.45s ease';
+  io.observe(el);
+});
+</script>
+</body>
+</html>
